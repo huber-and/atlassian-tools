@@ -21,6 +21,14 @@ places by the tools in this repository. Chapter 5 in both, side by side:
 Navigation becomes a page tree, the diagram becomes an attachment, internal links keep working —
 and pages whose content has not changed are left untouched, so the page history stays readable.
 
+### Writing the documentation
+
+Publishing to Confluence means the documentation lives in the wiki next to the manually written
+pages, and the wiki search finds both. To read and correct the AsciiDoc source before it gets
+there, without a site build for every review round, use
+[Antora Studio](https://github.com/huber-and/antora-studio): a desktop app that opens the Antora
+playbook and renders each page live as you edit it.
+
 ## Project Modules
 
 This multi-module Maven project consists of the following components:
