@@ -1,0 +1,51 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-9]]
+= 9.9 ADR-9: Migrate the publisher to docs-publisher
+
+*Status*: accepted (0.3.2)
+
+*Context*: Atlassian Tools was planned as a collection of tools for Atlassian products. The
+publisher outgrew that frame: its input is Antora, its output is Confluence today, and
+XWiki — the wiki of openDesk, an open-source EU alternative to Confluence — is planned as a second
+output. Inputs and outputs can both vary. A project named "atlassian" whose main product forces a
+Confluence dependency on every user no longer describes what it ships.
+
+*Decision*: `wiki-publisher`, `atlassian-maven-plugin` and `atlassian-cli` move to the new project
+https://github.com/huber-and/docs-publisher[docs-publisher] (groupId `io.github.huber-and.docs`),
+which makes input (`Parser`) and output (`Target`) pluggable. The repository was created as a full
+clone, so the history of the moved modules is carried over. Atlassian Tools keeps `wiki-client` and
+stays the home for Atlassian-specific tools; the Confluence output of docs-publisher depends on
+`wiki-client` from Maven Central like any other consumer.
+
+Two alternatives were rejected:
+
+* *Rename this repository.* It would lose the "Atlassian tools" home for `wiki-client` and future
+  Atlassian tools, which would then need a new repository anyway.
+* *Keep everything here and add XWiki.* The name and scope would be misleading, and every user of
+  an XWiki output would still pull in the Confluence client.
+
+*Consequences*:
+
+* New coordinates: `wiki-publisher` → `docs-publisher-core` plus `input-antora` and
+  `output-confluence`; `atlassian-maven-plugin` → `docs-maven-plugin`; `atlassian-cli` →
+  `docs-cli`.
+* The last Atlassian Tools release of the three moved artifacts consists of *relocation POMs* with
+  a migration note: the new coordinates, the goal `atlassian:publish` → `docs:publish`, the mapper
+  element `<spaceKey>` → `<space>` (the old name is still accepted), the properties `atlassian.*` →
+  `docs.*`, the Jira settings as output options, and the legacy parser class name
+  `io.github.huber_and.atlassian.wiki.parser.AntoraParser`, which is mapped to the `antora` input.
+* The content-hash keys stay unchanged — page property `page-content-hash` and attachment comment
+  prefix `sha256:` (xref:09_03_content_hash.adoc[ADR-3]) — so the first run with docs-publisher
+  does not republish the pages of existing Confluence spaces.
+* Order of steps: docs-publisher releases first. Then Atlassian Tools switches its own
+  documentation publishing to `docs-maven-plugin` and removes the three modules. Until then this
+  repository keeps publishing with its own plugin.
+* This documentation keeps being published to
+  https://huber-and.github.io/atlassian-tools[GitHub Pages] and to the Confluence space `AT`.
+  The chapters that described the publisher now point to the
+  https://huber-and.github.io/docs-publisher[docs-publisher documentation], where they are
+  maintained.
+
+Counterpart in docs-publisher:
+https://huber-and.github.io/docs-publisher/docs/main/09_09_separate_docs_publisher.html[ADR-9: Separate docs-publisher project with pluggable input and output].

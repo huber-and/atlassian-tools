@@ -3,58 +3,37 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-deployment-view]]
 = 7. Deployment View
 
-The system has no server side of its own. It is a build-time tool: it runs wherever Maven runs and
-its only runtime dependency is a reachable Confluence Cloud instance.
+`wiki-client` has no runtime of its own. It is a library on Maven Central and runs inside the JVM
+of its consumer — mainly docs-publisher's Confluence output — whose only external dependency is a
+reachable Confluence Cloud instance. How the publisher itself is deployed and run is described in
+the https://huber-and.github.io/docs-publisher[docs-publisher documentation].
 
 == Infrastructure Level 1
 
 ....
   ┌─────────────────────────────────────────┐
-  │ Build environment (developer or CI)     │
+  │ Consumer JVM (e.g. docs-publisher)      │
   │                                         │
-  │  JDK 21   Maven ≥ 3.9.2   Node 24 (*)   │
-  │                                         │
-  │  ┌───────────────┐   ┌───────────────┐  │
-  │  │ Antora build  │──►│ Maven plugin  │  │
-  │  │ (site → HTML) │   │ atlassian:    │  │
-  │  └───────────────┘   │ publish       │  │
-  │                      └───────┬───────┘  │
-  └──────────────────────────────┼──────────┘
-                                 │ HTTPS
-                                 ▼
-                   ┌──────────────────────────┐
-                   │ Confluence Cloud         │
-                   │ *.atlassian.net/wiki     │
-                   └──────────────────────────┘
-
-  (*) only in the module that generates the Antora site
+  │  JDK 21                                 │
+  │  ┌───────────────┐                      │
+  │  │ wiki-client   │                      │
+  │  └───────┬───────┘                      │
+  └──────────┼──────────────────────────────┘
+             │ HTTPS
+             ▼
+   ┌──────────────────────────┐
+   │ Confluence Cloud         │
+   │ *.atlassian.net/wiki     │
+   └──────────────────────────┘
 ....
-
-[options="header",cols="1,2"]
-|===
-| Element | Explanation
-
-| JDK 21
-| Required by the compiled bytecode of all three artifacts.
-
-| Maven ≥ 3.9.2
-| Runs the plugin. The floor is inherited from the release tooling, see
-  xref:02_architecture_constraints.adoc[].
-
-| Node 24 / Antora 3.1
-| Only needed where the site is *generated*. Installed into the build by
-  `frontend-maven-plugin`, so no global Node installation is required. A project that already has
-  its site elsewhere does not need Node at all.
-
-| Confluence Cloud
-| The target. Reached over HTTPS with the credentials of the configured account; the account's
-  permissions define what the tool may do.
-|===
 
 == Deployment of the Artifacts
 
-Three artifacts are published to Maven Central under the group
-`io.github.huber-and.atlassian`. Three GitHub Actions workflows drive the deployments:
+The artifacts are published to Maven Central under the group `io.github.huber-and.atlassian`.
+Until the relocation release (xref:09_09_migration_to_docs_publisher.adoc[ADR-9]) that still
+includes `wiki-publisher`, `atlassian-maven-plugin` and `atlassian-cli`; their last release here
+consists of relocation POMs pointing to `io.github.huber-and.docs`. After that, `wiki-client` is
+the only published artifact. GitHub Actions workflows drive the deployments:
 
 [options="header",cols="1,1,2"]
 |===
@@ -111,7 +90,10 @@ the repository is not yet configured.
 
 === To Confluence
 
-The same source, published by the system itself. The result is public — https://the-hubers.atlassian.net/wiki/spaces/AT/pages/65437698/Architecture[the Architecture space] —
+The same source, published to the Confluence space `AT`. Until docs-publisher's first release this
+still uses this repository's own `atlassian-maven-plugin`; afterwards the build switches to
+`docs-maven-plugin` (goal `docs:publish`, mapper element `<space>` instead of `<spaceKey>`) and the
+moved modules are removed. The result is public — https://the-hubers.atlassian.net/wiki/spaces/AT/pages/65437698/Architecture[the Architecture space] —
 which makes the Antora site and the Confluence pages directly comparable:
 
 [source,bash]
@@ -133,7 +115,7 @@ deliberately absent here.
 
 The credentials follow one constraint that shapes the whole workflow: `username` and `password`
 have no CLI property, so they cannot be passed as `-D`
-arguments — see xref:08_concepts.adoc[]. `setup-java` therefore writes a `settings.xml` containing
+arguments. `setup-java` therefore writes a `settings.xml` containing
 a `<server id="confluence">` entry whose values come from the environment, and the build points
 `serverId` at that entry. The connection URL is kept as a repository secret as well — not because
 it is confidential (a Confluence cloud id is served unauthenticated from
@@ -164,11 +146,10 @@ this publisher needs attachment access, content-property access for its content 
 exactly the operation that needs it, not at connect time.
 ====
 
-The workflow also triggers on changes to `wiki-publisher`, `wiki-client` and the Maven plugin, not
-just on documentation changes: a change to the publisher changes the *result* in Confluence even
-when the source stays the same. Because unchanged pages are skipped by their content hash, such a
-run is cheap — and it doubles as a continuous integration test of the publisher against a real
-Confluence instance, which is the gap listed as D1 in xref:11_technical_risks.adoc[].
+The workflow also triggers on changes to the code modules, not just on documentation changes: a
+change to `wiki-client` changes the *result* in Confluence even when the source stays the same.
+Because unchanged pages are skipped by their content hash, such a run is cheap — and it doubles as
+a continuous integration test of `wiki-client` against a real Confluence instance.
 
 [source,xml]
 ----
@@ -183,5 +164,6 @@ TIP: The path points into `target`, which means a `clean` build always publishes
 generated site. Publishing a stale site is only possible by skipping `compile` on purpose.
 
 Credentials are not part of this configuration. `serverId` names a `<server>` entry in
-`settings.xml`, and the plugin decrypts its password through Maven's own mechanism — see
-xref:08_concepts.adoc[].
+`settings.xml`, and the plugin decrypts its password through Maven's own mechanism — described in
+the cross-cutting concepts of the https://huber-and.github.io/docs-publisher[docs-publisher
+documentation].

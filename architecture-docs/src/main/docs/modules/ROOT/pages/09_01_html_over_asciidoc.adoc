@@ -3,7 +3,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[adr-1]]
 = 9.1 ADR-1: Consume generated HTML instead of AsciiDoc sources
 
-*Status*: accepted
+*Status*: accepted — migrated to docs-publisher with ADR-9 (see xref:09_09_migration_to_docs_publisher.adoc[ADR-9]); maintained there, see the https://huber-and.github.io/docs-publisher[docs-publisher documentation]
 
 *Context*: Existing tools in this space convert AsciiDoc directly and talk to Confluence
 themselves. That is the obvious approach — one step fewer, no intermediate artifact.

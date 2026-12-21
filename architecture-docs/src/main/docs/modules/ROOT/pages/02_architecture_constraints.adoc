@@ -3,6 +3,12 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-architecture-constraints]]
 = 2. Architecture Constraints
 
+These constraints apply to `wiki-client` and to future tools in this repository. Constraints that
+only concern the publisher — Confluence Storage Format as XHTML, the Antora HTML structure,
+credential handling in the Maven plugin — moved with it, see
+xref:09_09_migration_to_docs_publisher.adoc[ADR-9] and the
+https://huber-and.github.io/docs-publisher[docs-publisher documentation].
+
 == Technical Constraints
 
 [options="header",cols="1,2,3"]
@@ -11,8 +17,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 
 | TC1
 | Java 21
-| `maven.compiler.source/target` is 21. The code uses records, `var`, switch patterns and
-  `List.getFirst()`, so consumers cannot run on an older JDK.
+| `maven.compiler.source/target` is 21, so consumers cannot run on an older JDK.
 
 | TC2
 | Maven 3.9.2 or later
@@ -28,17 +33,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 | Attachment upload only exists in API v1
 | REST v2 has no endpoint that creates an attachment. The one v1 call
   `+PUT /rest/api/content/{id}/child/attachment+` has to remain — see
-  xref:09_architecture_decisions.adoc[] and xref:11_technical_risks.adoc[].
-
-| TC5
-| Confluence Storage Format is XHTML
-| Content must be well-formed XML, not lenient HTML. Determines how documents are parsed and
-  serialised, see xref:08_concepts.adoc[].
-
-| TC6
-| Antora 3.1 output structure
-| The parser reads the generated `index.html` and its navigation panel. The HTML structure of
-  the Antora default UI is an implicit contract.
+  xref:09_02_confluence_api_v2.adoc[ADR-2] and xref:11_technical_risks.adoc[].
 |===
 
 == Organisational and Legal Constraints
@@ -64,8 +59,8 @@ ifndef::imagesdir[:imagesdir: ../images]
 
 | OC4
 | Credentials are never part of the repository
-| Authentication data comes from `settings.xml` or the plugin configuration of the consuming
-  project, never from this project's own configuration.
+| Authentication data is supplied by the consuming application, never by this project's own
+  configuration.
 |===
 
 == Conventions
@@ -76,8 +71,5 @@ ifndef::imagesdir[:imagesdir: ../images]
   for detail, `warn` for skipped-but-continued, `error` for a failed unit of work.
 * *Dependencies*: managed centrally in the parent POM via `dependencyManagement`; modules
   declare artifacts without versions.
-* *Documentation*: arc42 in AsciiDoc, published with this project's own Maven plugin.
-
-IMPORTANT: OC4 and quality goal 4 in xref:01_introduction_and_goals.adoc[] together forbid a
-convenience that would otherwise be obvious — exposing `username` and `password` as CLI
-properties. They are configuration-only parameters precisely so that they cannot land in a CI log.
+* *Documentation*: arc42 in AsciiDoc, published to Confluence with the publisher — this
+  repository's own plugin until the relocation release, `docs-maven-plugin` afterwards.

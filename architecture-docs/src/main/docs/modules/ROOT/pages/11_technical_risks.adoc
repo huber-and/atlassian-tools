@@ -3,6 +3,13 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-technical-risks]]
 = 11. Risks and Technical Debt
 
+Only the risks and debts that still concern `wiki-client` and this repository are listed here.
+The publisher-specific ones — Antora's HTML structure, duplicate page titles, rate limits on large
+spaces, Confluence normalisation, the missing end-to-end assertion — moved to docs-publisher with
+xref:09_09_migration_to_docs_publisher.adoc[ADR-9] and are maintained in the
+https://huber-and.github.io/docs-publisher[docs-publisher documentation]. The IDs below are kept
+unchanged, so gaps in the numbering are intentional.
+
 == Risks
 
 [options="header",cols="1,2,2,1"]
@@ -18,40 +25,12 @@ ifndef::imagesdir[:imagesdir: ../images]
   in one API class, so a replacement is a local change. Watch the issue.
 | high
 
-| R2
-| *Antora's HTML structure changes.* The parser reads the navigation panel via
-  `data-panel="menu"` and `data-depth`, and page content via `article.doc`. These are properties of
-  Antora's default UI, not a documented contract.
-| Pinned Antora and UI bundle versions in the sample. An upgrade shows up immediately as an empty
-  or wrong page tree. `parserClass` allows a replacement parser without touching the core.
-| high
-
-| R3
-| *Page titles must be unique per space.* Confluence identifies pages by title within a space, and
-  the link index is keyed the same way. Two documentation pages with the same title collide.
-| Duplicates surface as pages overwriting each other. Not currently detected or reported —
-  see debt D3.
-| medium
-
-| R4
-| *API rate limits on large spaces.* A first publish of a big site issues many requests in a short
-  window. Confluence Cloud throttles.
-| The content hash keeps subsequent runs small, and requests are retried once. A first run against
-  a very large site remains untested at scale.
-| medium
-
 | R5
 | *Single maintainer.* Bus factor of one, on a tool that other builds may depend on.
 | Apache 2.0, published sources and javadoc on Maven Central, and this documentation. A fork is
   possible without the maintainer.
 | medium
 
-| R6
-| *Confluence normalises stored content.* If normalisation ever affected what we hash, change
-  detection could produce false positives and rewrite pages.
-| The hash is computed over *our own* transformation output, before sending, so remote
-  normalisation cannot influence it by design.
-| low
 |===
 
 == Technical Debt
@@ -59,28 +38,6 @@ ifndef::imagesdir[:imagesdir: ../images]
 [options="header",cols="1,2,2"]
 |===
 | ID | Debt | Consequence
-
-| D1
-| *No automated end-to-end assertion.* `confluence.yml` publishes this documentation to a real
-  space on every relevant push, so the API interaction is exercised continuously — but nothing
-  asserts the *result*. The build fails only when the publisher throws, not when it writes
-  something wrong. The tests covering a live instance remain local integration tests
-  (`*TestLocal`), excluded from the repository and from CI.
-| A regression that produces valid-but-wrong output — a mangled link, a lost admonition — passes
-  CI unnoticed and is only found by looking at the space. `updatePages` and `syncPageStructure`
-  still have no covering unit test.
-
-| D2
-| *Maven is the only entry point.* `wiki-publisher` is Maven-free by design, but no CLI, Docker
-  image or Gradle plugin exists to prove or exploit it.
-| Documentation pipelines that do not use Maven cannot use the tool at all, which is the largest
-  restriction on who can adopt it.
-
-| D3
-| *Duplicate page titles are not detected.* The link index silently keeps one entry per
-  title/space pair.
-| Two pages with the same title in one space overwrite each other without a warning. A check
-  during index construction would turn this into a reported error.
 
 | D4
 | *The OpenAPI specification is patched by hand.* Four `likes/count` response titles must be
@@ -107,6 +64,6 @@ ifndef::imagesdir[:imagesdir: ../images]
   eyes.
 |===
 
-WARNING: R1 and R2 are the two risks that can break the tool without any change on this side. Both
-are external contracts that are not versioned as such — which is why both are worth watching
-actively rather than waiting for a bug report.
+WARNING: R1 can break the client without any change on this side. It is an external contract that
+is not versioned as such — which is why it is worth watching actively rather than waiting for a bug
+report.

@@ -3,13 +3,19 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-introduction-and-goals]]
 = 1. Introduction and Goals
 
-Atlassian Tools closes the gap between two worlds that most organisations run in parallel:
-documentation is *written* as code — AsciiDoc in Git, reviewed in pull requests, built by CI —
-but it is *read* in Confluence, because that is where the rest of the company looks.
+Atlassian Tools is the home for Java tools around Atlassian products. Its core is `wiki-client`:
+typed access to the Confluence Cloud REST API, generated from Atlassian's OpenAPI v2
+specification, plus the one v1 operation that v2 still lacks — attachment upload.
 
-Maintaining both by hand means the Confluence copy is outdated the moment it is created. This
-system makes the Confluence space a build artifact: generated from the same source, republished
-on every build, and kept in sync down to deleted pages.
+The documentation publisher that used to be the main product of this repository — Antora site in,
+Confluence space out — has moved, together with its Maven plugin and its CLI, to
+https://github.com/huber-and/docs-publisher[docs-publisher], where input and output are pluggable.
+xref:09_09_migration_to_docs_publisher.adoc[ADR-9] records why. docs-publisher's Confluence output
+is the main consumer of `wiki-client`; its goals, requirements and quality scenarios are documented
+in the https://huber-and.github.io/docs-publisher[docs-publisher documentation].
+
+NOTE: Until the relocation release, the modules `wiki-publisher`, `maven-plugin` and `cli` still
+exist in this repository and still publish this documentation. They are no longer developed here.
 
 == Requirements Overview
 
@@ -18,43 +24,23 @@ on every build, and kept in sync down to deleted pages.
 | ID | Requirement | Priority
 
 | R1
-| Publish an Antora-generated HTML site into a Confluence space, preserving the navigation
-  hierarchy as a page tree.
+| Provide typed Java access to the Confluence Cloud REST API v2 — spaces, pages, page properties,
+  descendants — generated from Atlassian's OpenAPI specification.
 | must
 
 | R2
-| Map several local documentation trees to several Confluence spaces within a single build.
+| Support creating and updating attachments, which REST v2 cannot do, through the v1 endpoint.
 | must
 
 | R3
-| Rewrite internal links so they point at the published Confluence pages — including links that
-  cross from one space into another.
+| Contain no documentation or publishing logic, so any JVM application can use the client.
 | must
 
 | R4
-| Publish images and downloadable files as Confluence attachments and rewrite their references.
-| must
-
-| R5
-| Leave pages untouched whose content has not changed, so that page histories stay readable.
-| must
-
-| R6
-| Remove pages from Confluence that no longer exist locally, with a preview mode that only
-  reports what would be removed.
-| should
-
-| R7
-| Read credentials from Maven `settings.xml`, including encrypted passwords.
-| should
-
-| R8
-| Allow a different source format than Antora by supplying a custom parser.
+| Be a home for further Atlassian-specific tools, released under the same groupId
+  `io.github.huber-and.atlassian`.
 | could
 |===
-
-The functional core is deliberately narrow: this is a one-way publisher. Editing in Confluence
-and syncing back is explicitly *not* a goal — see xref:03_context_and_scope.adoc[].
 
 == Quality Goals
 
@@ -63,35 +49,20 @@ and syncing back is explicitly *not* a goal — see xref:03_context_and_scope.ad
 | Priority | Quality Goal | Concrete Scenario
 
 | 1
-| Idempotence
-| Running `mvn atlassian:publish` twice without changing the source produces no new page
-  versions in Confluence. A reader looking at the page history sees only real content changes.
+| Alignment with the upstream contract
+| A refresh of Atlassian's OpenAPI specification regenerates the client; no model class is
+  maintained by hand.
 
 | 2
-| Safety of the target space
-| A misconfiguration must not silently destroy content. Deletion is scoped to the configured
-  root page, moves pages to the trash rather than purging them, and is previewable before it is
-  enabled.
+| Isolation of the v1 exception
+| The only hand-written API class is `ContentAttachmentsApi`. If Atlassian adds attachment creation
+  to v2 or retires v1, the change stays inside that one class.
 
 | 3
-| Traceability
-| After a build, the log answers "what did this do to my space?" — which pages were created,
-  updated or skipped, how many links were resolved, and which links could not be resolved.
-
-| 4
-| Confidentiality of credentials
-| Confluence credentials never appear in build output, not in a log line, an exception message,
-  or a configuration dump — even at debug level.
-
-| 5
-| Robustness against partial failure
-| One unreachable space or one malformed page does not abort the whole build; the remaining
-  mappers are published and the failure is reported at the end.
+| Small, stable surface
+| Consumers such as docs-publisher depend on the published artifact from Maven Central and are not
+  broken by unrelated changes in this repository.
 |===
-
-NOTE: Idempotence ranks above everything else for a reason. A publisher that rewrites every
-page on every build floods watchers with notifications and makes the page history useless — which
-is the fastest way to get the tool banned by a Confluence admin.
 
 == Stakeholders
 
@@ -99,28 +70,20 @@ is the fastest way to get the tool banned by a Confluence admin.
 |===
 | Role | Interest | Expectation towards the architecture
 
-| Documentation author
-| Writes AsciiDoc, never opens Confluence
-| Publishing is a build step they do not have to think about. Their source stays free of
-  Confluence-specific markup.
+| docs-publisher
+| Main consumer of `wiki-client`
+| A released, versioned client on Maven Central that covers everything the Confluence output
+  needs, including attachments.
 
-| Development team
-| Owns the build
-| Integrates as an ordinary Maven plugin, fails the build loudly on real errors, and is
-  configurable from `pom.xml` without code.
+| Other JVM developers
+| Talk to Confluence Cloud from their own code
+| A generated, typed client with no documentation logic attached.
 
 | Confluence administrator
 | Owns the target instance
-| No surprise deletions, no version spam, no credentials in logs, and API usage that stays
-  within the documented Confluence Cloud contract.
-
-| Documentation reader
-| Reads in Confluence
-| Pages look native: working internal links, real attachments, admonitions rendered as
-  Confluence macros — not a wall of pasted HTML.
+| API usage that stays within the documented Confluence Cloud contract.
 
 | Maintainer of this project
-| Extends the tool
-| Source formats and target behaviour are swappable at the seams, and the published API surface
-  stays small enough to evolve.
+| Extends the repository with further Atlassian tools
+| Few moving parts; each tool is an independent artifact.
 |===

@@ -6,6 +6,12 @@ ifndef::imagesdir[:imagesdir: ../images]
 Each significant decision gets its own page: context, decision and consequences, so a single
 decision can be read — and linked to — on its own.
 
+With xref:09_09_migration_to_docs_publisher.adoc[ADR-9] the publisher, the Maven plugin and the CLI
+moved to https://github.com/huber-and/docs-publisher[docs-publisher]. ADR-1 and ADR-3 to ADR-8
+concern those modules; they are kept here for the record and maintained in the
+https://huber-and.github.io/docs-publisher[docs-publisher documentation]. ADR-2 still applies to
+`wiki-client`.
+
 * xref:09_01_html_over_asciidoc.adoc[ADR-1: Consume generated HTML instead of AsciiDoc sources]
 * xref:09_02_confluence_api_v2.adoc[ADR-2: Confluence REST API v2, with one v1 exception]
 * xref:09_03_content_hash.adoc[ADR-3: Content hash in a page property for change detection]
@@ -14,3 +20,4 @@ decision can be read — and linked to — on its own.
 * xref:09_06_pluggable_parser.adoc[ADR-6: Pluggable parser via a class name, resolved defensively]
 * xref:09_07_three_artifacts.adoc[ADR-7: Split into three artifacts]
 * xref:09_08_standalone_cli.adoc[ADR-8: Standalone CLI as a thin adapter, not a rewrite]
+* xref:09_09_migration_to_docs_publisher.adoc[ADR-9: Migrate the publisher to docs-publisher]

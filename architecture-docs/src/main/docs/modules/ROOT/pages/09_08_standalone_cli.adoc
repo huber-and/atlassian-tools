@@ -3,7 +3,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[adr-8]]
 = 9.8 ADR-8: Standalone CLI as a thin adapter, not a rewrite
 
-*Status*: accepted
+*Status*: accepted — migrated to docs-publisher with ADR-9 (see xref:09_09_migration_to_docs_publisher.adoc[ADR-9]); maintained there, see the https://huber-and.github.io/docs-publisher[docs-publisher documentation]
 
 *Context*: xref:09_07_three_artifacts.adoc[ADR-7] anticipated this — splitting into three
 artifacts was justified partly because it makes a future CLI "a small addition rather than a

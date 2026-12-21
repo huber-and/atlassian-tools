@@ -6,14 +6,19 @@ ifndef::imagesdir[:imagesdir: ../images]
 **Architecture Documentation**
 
 [role="lead"]
-This is the architecture documentation of *Atlassian Tools* — a suite of Java libraries and a
-Maven plugin that publish Antora-generated documentation to Atlassian Confluence.
+This is the architecture documentation of *Atlassian Tools* — a home for Java tools around
+Atlassian products. Its core today is `wiki-client`, a typed Confluence Cloud REST client
+generated from Atlassian's OpenAPI specification.
 
-It serves two purposes at once. It documents the system, and it *is* the sample: this very
-documentation is written in AsciiDoc, built into an Antora site, and published to Confluence by
-the tool it describes. What you are reading in Confluence was put there by
-`atlassian-maven-plugin` — so every page, link, image and admonition on these pages is also a
-live test of the publishing pipeline.
+The documentation publisher, its Maven plugin and its CLI started here and have moved to
+https://github.com/huber-and/docs-publisher[docs-publisher], which makes input and output
+pluggable — see xref:09_09_migration_to_docs_publisher.adoc[ADR-9]. docs-publisher is the main
+consumer of `wiki-client`. Its architecture is documented at
+https://huber-and.github.io/docs-publisher.
+
+This documentation is still written in AsciiDoc, built into an Antora site and published to
+Confluence by the publisher — so every page, link, image and admonition you read in Confluence
+remains a live test of the pipeline and, underneath it, of `wiki-client`.
 
 TIP: Reading this in Confluence? Then the tool works. Reading it on the generated Antora site?
 That is the source the publisher consumes.
@@ -21,6 +26,7 @@ That is the source the publisher consumes.
 [cols="1,3"]
 |===
 | Repository | https://github.com/huber-and/atlassian-tools
+| Publisher | https://github.com/huber-and/docs-publisher (moved, see xref:09_09_migration_to_docs_publisher.adoc[ADR-9])
 | License | Apache License 2.0
 | Artifacts | `io.github.huber-and.atlassian` on Maven Central
 |===

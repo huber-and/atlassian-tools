@@ -3,7 +3,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[adr-7]]
 = 9.7 ADR-7: Split into three artifacts
 
-*Status*: accepted
+*Status*: accepted — migrated to docs-publisher with ADR-9 (see xref:09_09_migration_to_docs_publisher.adoc[ADR-9]); maintained there, see the https://huber-and.github.io/docs-publisher[docs-publisher documentation]
 
 *Context*: Everything could live in the Maven plugin. That would be less to publish and less to
 version.

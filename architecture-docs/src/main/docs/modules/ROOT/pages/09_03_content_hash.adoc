@@ -3,7 +3,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[adr-3]]
 = 9.3 ADR-3: Content hash in a page property for change detection
 
-*Status*: accepted
+*Status*: accepted — migrated to docs-publisher with ADR-9 (see xref:09_09_migration_to_docs_publisher.adoc[ADR-9]); maintained there, see the https://huber-and.github.io/docs-publisher[docs-publisher documentation]
 
 *Context*: Idempotence is the top quality goal. The naive approach — compare the new body against
 the body Confluence returns — does not work, because Confluence normalises what it stores, so the

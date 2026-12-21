@@ -5,8 +5,6 @@ ifndef::imagesdir[:imagesdir: ../images]
 
 == Level 1: Modules
 
-image::architecture.png["Architecture overview of the Wiki Publisher",align="center"]
-
 [options="header",cols="1,1,3"]
 |===
 | Module | Artifact | Responsibility
@@ -17,93 +15,33 @@ image::architecture.png["Architecture overview of the Wiki Publisher",align="cen
   specification, plus one hand-maintained v1 API for attachment upload. Contains no
   documentation logic.
 
-| Publisher
-| `wiki-publisher`
-| The domain core: parses the local site into a page tree, resolves links, transforms content into
-  Confluence Storage Format, and drives the Confluence calls. Usable standalone as a library.
-
-| Maven plugin
-| `atlassian-maven-plugin`
-| Adapter to the build. Maps plugin parameters onto a `Configuration`, resolves credentials from
-  `settings.xml`, and runs the publisher. Contains no publishing logic.
-
-| Sample
+| Documentation
 | `architecture-docs`
-| This documentation. Builds an Antora site and publishes it with the plugin — the end-to-end
-  test of the whole chain.
+| This documentation. Builds an Antora site that is published to GitHub Pages and to Confluence.
 |===
 
-The dependency direction is strictly one way: plugin → publisher → client. Nothing in the
-publisher references a Maven type, which is what keeps the library usable outside a build.
+The publisher, the Maven plugin and the CLI moved to docs-publisher with
+xref:09_09_migration_to_docs_publisher.adoc[ADR-9]. Their building blocks — `Publisher`, `Parser`,
+`Target`, `LinkResolver`, `Transformer`, the Confluence output — are described in the
+https://huber-and.github.io/docs-publisher[docs-publisher documentation].
 
-== Level 2: Inside `wiki-publisher`
+[options="header",cols="1,2"]
+|===
+| Moved module (still here until the relocation release) | New artifact in `io.github.huber-and.docs`
 
-image::class_diagram.png["Class diagram of the Wiki Publisher",align="center"]
+| `wiki-publisher`
+| `docs-publisher-core`, `input-antora`, `output-confluence`
 
-=== Publisher
+| `atlassian-maven-plugin`
+| `docs-maven-plugin` (goal `docs:publish`)
 
-The entry point and the only component that knows the overall workflow. It resolves the parser
-implementation, runs the two publishing phases (see xref:06_runtime_view.adoc[]), builds the link
-index across all mappers, and collects per-mapper failures.
+| `atlassian-cli`
+| `docs-cli`
+|===
 
-Parser resolution deserves a note, because it is a place where flexibility and safety collide:
-the class named by `Configuration.parserClass` is loaded *without running its static
-initializers* and is only instantiated after it has been verified to implement `Parser`. A wrong
-class name therefore fails the build instead of executing unrelated code.
-
-[source,java]
-----
-final var type = Class.forName(className, false, loader);   // no initialization
-if (!Parser.class.isAssignableFrom(type)) {                 // check before instantiation
-    throw new IllegalStateException(...);
-}
-final var parser = type.asSubclass(Parser.class).getDeclaredConstructor().newInstance();
-parser.init(config);
-----
-
-=== Parser and AntoraParser
-
-`Parser` is the seam towards the source format. Implementations need a public no-argument
-constructor and receive their configuration through `init(Configuration)`.
-
-`AntoraParser` is the built-in implementation. `resolvePages` reads the navigation panel of
-`index.html` and turns the `data-depth` attributes into a `Page` tree; `loadContent` extracts the
-`article.doc` element of a single page. Every href from the HTML passes through `SafePaths`
-before it becomes a file path — see xref:08_concepts.adoc[].
-
-=== LinkResolver
-
-Holds one index over the page trees of *all* mappers, keyed by title and space key. `resolve`
-classifies an href into one of five kinds:
-
-`PAGE`:: A published Confluence page, possibly in another space (`foreign`).
-`ANCHOR`:: A position within the current page.
-`ATTACHMENT`:: A local file that has to be published as an attachment.
-`EXTERNAL`:: Points outside the documentation and is left untouched.
-`UNRESOLVED`:: Points into the documentation but cannot be mapped — reported, and the link text
-  is kept without a link.
-
-=== Transformer and ConfluenceTransformer
-
-Converts an HTML fragment into Confluence Storage Format: rewrites links using the
-`LinkResolver`, converts admonition blocks into Confluence macros, maps images onto
-`ri:attachment` references, normalises code blocks, and collects the attachments a page needs.
-
-=== ConfluenceClient
-
-The only component that talks to Confluence. Beyond create/update it owns the two mechanisms that
-protect the target space:
-
-* *Change detection* through the page property `page-content-hash`, written after every
-  successful update and read before the next one.
-* *Orphan handling* in `syncPageStructure`: everything below the root page that the current run
-  did not touch is an orphan, reported always and trashed only when `deleteOrphans` is set.
-
-=== Page, Attachment, Configuration
-
-Plain data types. `Page` forms the tree via parent/children. `Configuration` carries the
-connection settings, the parser class name and the mappers — with `username` and `password`
-excluded from `toString()` so that a configuration dump cannot leak them.
+The dependency now points from docs-publisher to this repository: `output-confluence` depends on
+`io.github.huber-and.atlassian:wiki-client` from Maven Central. Nothing in `wiki-client` knows
+about documentation.
 
 == Level 2: Inside `wiki-client`
 

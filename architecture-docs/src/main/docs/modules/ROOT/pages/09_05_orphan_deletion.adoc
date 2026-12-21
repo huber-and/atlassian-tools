@@ -3,7 +3,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[adr-5]]
 = 9.5 ADR-5: Orphan deletion opt-out, into the trash, scoped to a root page
 
-*Status*: accepted
+*Status*: accepted — migrated to docs-publisher with ADR-9 (see xref:09_09_migration_to_docs_publisher.adoc[ADR-9]); maintained there, see the https://huber-and.github.io/docs-publisher[docs-publisher documentation]
 
 *Context*: Keeping the space in sync requires deleting pages that vanished locally. Deletion is
 also the one operation that can destroy someone else's work.

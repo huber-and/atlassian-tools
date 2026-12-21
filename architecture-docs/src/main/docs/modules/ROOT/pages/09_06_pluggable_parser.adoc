@@ -3,7 +3,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[adr-6]]
 = 9.6 ADR-6: Pluggable parser via a class name, resolved defensively
 
-*Status*: accepted (0.3.0)
+*Status*: accepted (0.3.0) — migrated to docs-publisher with ADR-9 (see xref:09_09_migration_to_docs_publisher.adoc[ADR-9]); maintained there, see the https://huber-and.github.io/docs-publisher[docs-publisher documentation]
 
 *Context*: The Antora parser is the only source-format implementation, but the interface was
 already there. Making it configurable turns the library into something reusable for other formats.

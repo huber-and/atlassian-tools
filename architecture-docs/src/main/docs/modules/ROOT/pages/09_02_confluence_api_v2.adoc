@@ -5,6 +5,10 @@ ifndef::imagesdir[:imagesdir: ../images]
 
 *Status*: accepted
 
+NOTE: Since xref:09_09_migration_to_docs_publisher.adoc[ADR-9] this decision concerns `wiki-client`
+in this repository and, through it, the Confluence output of
+https://huber-and.github.io/docs-publisher[docs-publisher].
+
 *Context*: Confluence Cloud offers v1 and v2. v1 is feature-complete but on the way out; v2 is the
 documented future and has no endpoint for creating attachments.
 
