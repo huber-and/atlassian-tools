@@ -30,7 +30,7 @@
 		<openapi-generator.plugin.version>7.25.0</openapi-generator.plugin.version>
 		<frontend.plugin.version>2.0.2</frontend.plugin.version>
 		<!-- Publishes architecture-docs to Confluence (huber-and/docs-publisher, Maven Central) -->
-		<docs-publisher.version>0.4.0</docs-publisher.version>
+		<docs-publisher.version>0.4.1</docs-publisher.version>
 		<!-- Minimum Maven version: central-publishing-maven-plugin requires >= 3.9.2 -->
 		<minimum.maven.version>3.9.2</minimum.maven.version>
 
