@@ -40,7 +40,7 @@ Two alternatives were rejected:
   does not republish the pages of existing Confluence spaces.
 * Order of steps: docs-publisher releases first (0.4.0, done). Then Atlassian Tools switches its own
   documentation publishing to `docs-maven-plugin` and replaces the three modules with relocation
-  POMs (0.4.0). After that release the three modules are removed.
+  POMs (0.4.0, done). After that release the three modules were removed.
 * A relocation has exactly one target. `wiki-publisher` therefore points to `output-confluence`,
   which brings `docs-publisher-core` with it; `input-antora` has to be added by hand.
 * This documentation keeps being published to

@@ -30,9 +30,14 @@ the https://huber-and.github.io/docs-publisher[docs-publisher documentation].
 == Deployment of the Artifacts
 
 The artifacts are published to Maven Central under the group `io.github.huber-and.atlassian`.
-`wiki-client` is the only one with code. `wiki-publisher`, `atlassian-maven-plugin` and
-`atlassian-cli` are relocation POMs pointing to `io.github.huber-and.docs`
-(xref:09_09_migration_to_docs_publisher.adoc[ADR-9]); they are released once and then removed. GitHub Actions workflows drive the deployments:
+`wiki-client` is the only one. The last release of `wiki-publisher`, `atlassian-maven-plugin` and
+`atlassian-cli`, 0.4.0, consists of relocation POMs pointing to `io.github.huber-and.docs`
+(xref:09_09_migration_to_docs_publisher.adoc[ADR-9]).
+
+IMPORTANT: Do not mark new releases as "latest" on GitHub. Old `atlassian-cli` launchers download
+their jar from the latest release, and 0.3.1 is the last one that has it.
+
+GitHub Actions workflows drive the deployments:
 
 [options="header",cols="1,1,2"]
 |===

@@ -20,9 +20,9 @@ mvn clean enforcer:enforce package -Prelease -Drevision=X.Y.Z -Dchangelist=
 
 Maven project (`groupId: io.github.huber-and.atlassian`). `wiki-client` is the only module with code.
 `architecture-docs` holds the documentation and is excluded from Central publishing.
-`wiki-publisher`, `maven-plugin` and `cli` contain only relocation POMs: the publisher moved to
+The publisher, its Maven plugin and its CLI moved to
 [docs-publisher](https://github.com/huber-and/docs-publisher), which consumes `wiki-client` from
-Maven Central. Do not add code to them.
+Maven Central.
 
 ### `wiki-client`
 - Contains the **Confluence REST API client**.

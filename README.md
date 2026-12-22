@@ -22,7 +22,7 @@
 > accepted), `atlassian.*` properties become `docs.*`, and the Jira settings are now output options.
 > Existing Confluence pages are not republished — the content-hash keys are unchanged.
 > The last release of these three artifacts here, 0.4.0, consists of relocation POMs pointing to the
-> new coordinates. After that they are removed.
+> new coordinates.
 
 Java tools for Atlassian products. The core is `wiki-client`, a typed, generated Java client for
 the Confluence Cloud REST API — the client docs-publisher's Confluence output is built on.
@@ -71,7 +71,7 @@ It is published with `docs-maven-plugin` from docs-publisher.
 - Published to GitHub Pages by `.github/workflows/pages.yml` and to Confluence by `.github/workflows/confluence.yml`, both on push
 
 ### Moved: `wiki-publisher`, `maven-plugin`, `cli`
-These modules contain only relocation POMs and will be removed. Documentation, issues and new releases:
+These modules are no longer in this repository. Documentation, issues and new releases:
 [docs-publisher](https://github.com/huber-and/docs-publisher) ·
 [architecture](https://huber-and.github.io/docs-publisher).
 

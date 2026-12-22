@@ -14,8 +14,8 @@ xref:09_09_migration_to_docs_publisher.adoc[ADR-9] records why. docs-publisher's
 is the main consumer of `wiki-client`; its goals, requirements and quality scenarios are documented
 in the https://huber-and.github.io/docs-publisher[docs-publisher documentation].
 
-NOTE: The modules `wiki-publisher`, `maven-plugin` and `cli` contain only relocation POMs that point
-to the new coordinates. This documentation is published with `docs-maven-plugin`.
+NOTE: The last release of the moved artifacts here, 0.4.0, consists of relocation POMs that point to
+the new coordinates. This documentation is published with `docs-maven-plugin`.
 
 == Requirements Overview
 

@@ -19,9 +19,9 @@ The reactor has one module with code:
 | :--- | :--- |
 | `wiki-client` | the Confluence HTTP API, nothing about documentation |
 | `architecture-docs` | the arc42 documentation of this project |
-| `wiki-publisher`, `maven-plugin`, `cli` | relocation POMs, moved to [docs-publisher](https://github.com/huber-and/docs-publisher) |
 
-Changes to the publisher, the Maven plugin or the CLI belong in docs-publisher.
+The publisher, the Maven plugin and the CLI moved to
+[docs-publisher](https://github.com/huber-and/docs-publisher); changes to them belong there.
 
 ## Tests
 
