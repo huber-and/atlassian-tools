@@ -35,11 +35,13 @@ Maven Central.
 ### Package structure
 | Module | Package |
 |---|---|
-| `wiki-client` (generated) | `net.atlassian.wiki.rest` |
+| `wiki-client` (generated) | `net.atlassian.wiki.rest`, `net.atlassian.wiki.rest.v2` |
+| `wiki-client` (hand-written) | `net.atlassian.wiki.rest.v1` |
 
 ### Code style
 - **Java 21**, **Jakarta EE** (not `javax`).
-- **Lombok** is used throughout: `@Data`, `@Getter`, `@Slf4j`, `@NoArgsConstructor`, `@AllArgsConstructor`. Use Lombok annotations instead of manual boilerplate.
+- **Few dependencies**: `wiki-client` uses only Apache HttpClient 5, Jackson and the Jakarta annotations. Everything it declares ends up on the classpath of its consumers, so do not add Lombok, a logging binding or utility libraries.
+- **No logging**: `wiki-client` reports errors as exceptions and leaves logging to its consumer.
 - Every public class and method has a **Javadoc comment**. Add Javadoc when creating new public API.
 - Every source file carries the **Apache License 2.0** header (copy from any existing file).
 

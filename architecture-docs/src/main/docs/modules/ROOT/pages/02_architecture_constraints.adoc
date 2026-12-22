@@ -67,9 +67,10 @@ https://huber-and.github.io/docs-publisher[docs-publisher documentation].
 
 * *Code style*: tab indentation, `final` on locals and parameters wherever possible, Javadoc on
   every public type and method.
-* *Logging*: SLF4J with parameterised messages. `info` for what happened to the space, `debug`
-  for detail, `warn` for skipped-but-continued, `error` for a failed unit of work.
+* *Logging*: none in `wiki-client`. The library reports errors as exceptions and leaves logging to
+  its consumer.
 * *Dependencies*: managed centrally in the parent POM via `dependencyManagement`; modules
-  declare artifacts without versions.
+  declare artifacts without versions. `wiki-client` declares only what the client itself uses,
+  because every consumer inherits it.
 * *Documentation*: arc42 in AsciiDoc, published to Confluence with `docs-maven-plugin`
   from docs-publisher.

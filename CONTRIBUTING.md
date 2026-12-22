@@ -1,7 +1,7 @@
 # Contributing
 
-Thanks for looking. Issues, questions and pull requests are all welcome — including "this does not
-work for my Antora setup", which is the most useful kind of report for a project this young.
+Thanks for looking. Issues, questions and pull requests are all welcome — including "this Confluence
+call does not work for me", which is the most useful kind of report for a project this young.
 
 ## Building
 
@@ -35,11 +35,9 @@ tests of its own; the Confluence output of docs-publisher exercises it.
 * Javadoc on every public type and method. Explain *why*, not *what* — the signature already says
   what.
 * Apache 2.0 licence header in every new source file; copy it from a neighbouring file.
-* SLF4J with parameterised messages, and the log levels carry meaning: `info` for what happened to
-  the space, `debug` for diagnostic detail, `warn` for skipped-but-continued, `error` for a failed
-  unit of work.
-* Never log credentials, and do not add a CLI property to a parameter that carries one. See
-  `SECURITY.md` for why.
+* `wiki-client` does not log. It reports errors as exceptions and leaves logging to its consumer.
+* Never put credentials into an exception message. See `SECURITY.md` for why.
+* Think twice before adding a dependency to `wiki-client`: every consumer inherits it.
 
 ## Two things that will surprise you
 
