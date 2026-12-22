@@ -59,6 +59,11 @@ GitHub Actions workflows drive the deployments:
 | `confluence.yml`
 | Push on `main` touching `architecture-docs/` or the root `pom.xml`
 | Builds this documentation and publishes it to the Confluence space.
+
+| `xwiki.yml`
+| Push on `main` touching `architecture-docs/` or the root `pom.xml`
+| Builds this documentation and publishes it to the XWiki space `atlassian-tools`. Skipped while the
+  repository variable `XWIKI_URL` is not set.
 |===
 
 The version is assembled from `+${revision}${changelist}+` (CI friendly versions). A release build

@@ -1,0 +1,79 @@
+# Publishes the architecture documentation to XWiki.
+#
+# The counterpart of confluence.yml: same source, same plugin, other output. A workflow of its
+# own, so that a problem with one wiki never keeps the other from being updated.
+#
+# Required repository configuration:
+#   XWIKI_URL       variable: the wiki including its context path, e.g. https://<host>/xwiki.
+#                   Not confidential. The job is skipped while it is not set.
+#   XWIKI_USERNAME  secret: name of an ordinary XWiki user with edit rights, not an administrator
+#   XWIKI_PASSWORD  secret: password of that user
+#
+# The credentials reach the build through a settings.xml, see confluence.yml for the reason.
+
+name: Publish to XWiki
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'architecture-docs/**'
+      - 'pom.xml'
+      - '.github/workflows/xwiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never let two runs write into the same space at once, and never cancel a running
+# publish — an aborted publish leaves the space half updated.
+concurrency:
+  group: xwiki-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: vars.XWIKI_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Saved by build.yml, which explains why.
+      - name: Restore the Maven repository
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: maven-${{ runner.os }}-
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          # Writes ~/.m2/settings.xml with a server entry read from the environment.
+          server-id: xwiki
+          server-username: XWIKI_USERNAME
+          server-password: XWIKI_PASSWORD
+
+      # Only the documentation module: the publisher comes from Maven Central
+      # (docs-publisher.version in the root POM). The site lands in
+      # architecture-docs/target/docs.
+      - name: Generate the site
+        run: ./mvnw -B -pl architecture-docs clean compile
+
+      # No clean between compile and publish — the publish reads the site that the
+      # previous step generated in target/.
+      - name: Publish to XWiki
+        run: >
+          ./mvnw -B -pl architecture-docs docs:publish
+          -Dprivate.wiki.url="$XWIKI_URL"
+          -Dprivate.wiki.serverId=xwiki
+          -Dprivate.wiki.output=xwiki
+          -Dprivate.wiki.space=atlassian-tools
+        env:
+          XWIKI_URL: ${{ vars.XWIKI_URL }}
+          XWIKI_USERNAME: ${{ secrets.XWIKI_USERNAME }}
+          XWIKI_PASSWORD: ${{ secrets.XWIKI_PASSWORD }}
