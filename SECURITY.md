@@ -34,40 +34,19 @@ that no fix is needed.
 
 ## Threat Model
 
-The tools in this repository run at **build time**, not as a service. There is no listening
-socket, no request handling and no multi-tenant state — so the interesting attack surface is not
-a remote one. What matters instead:
+This repository ships `wiki-client`, a library that runs inside the JVM of its consumer. There is
+no listening socket, no request handling and no multi-tenant state. What matters instead:
 
-**Credentials.** The publisher authenticates against Confluence with an account that can create,
-change and delete pages. Anything that could expose those credentials — a log line, an exception
-message, a configuration dump — is treated as a security issue. Accordingly, `username` and
-`password` are configuration-only parameters with no CLI property, so they cannot be passed as
-`-D` arguments and end up in a CI log; both are excluded from `Configuration.toString()`; and only
-the host of the target URL is logged, never the full URL.
+**Credentials.** The client sends the credentials its consumer configures to Confluence. Anything in
+this library that could expose them — a log line, an exception message — is treated as a security
+issue.
 
-The standalone `atlassian-cli` module has no `--password` option either, for a related but
-different reason: a real process's argument list stays visible via shell history and via
-`ps`/`/proc/<pid>/cmdline` for as long as it runs, which is a broader exposure than a CI log entry.
-Its credential order is environment variables, then a `--credentials-file` that is rejected unless
-its permissions are owner-only, then an interactive prompt shown only when a terminal is attached.
-A way to make the CLI accept a secret through any other channel — a flag, an unchecked file, a
-prompt shown in a non-interactive run — is a security issue.
+**Integrity of the release.** The artifacts on Maven Central are signed and built by GitHub Actions
+from a tagged commit. A way to get other code into them is a security issue.
 
-**Untrusted content from the documentation source.** The parser reads HTML that the project did
-not write: hrefs in the navigation, `img src` attributes in page bodies. Every one of those values
-is resolved through `SafePaths`, which rejects absolute paths and paths escaping the configured
-source directory. A bypass of that guard is a security issue.
-
-**Dynamic class loading.** `parserClass` names a class that is loaded at runtime. It is resolved
-without running its static initializers and is only instantiated after it has been verified to
-implement `Parser`. The value comes from build configuration, which already implies code execution
-in a Maven build — but a way to execute code from a source that is *not* build configuration would
-be a security issue.
-
-**Destructive operations against the target space.** With `deleteOrphans` enabled, pages that no
-longer exist locally are moved to the Confluence trash. This is scoped to the descendants of the
-configured root page and uses the trash rather than a purge. A way to make the tool delete outside
-that scope, or to purge irrecoverably, is a security issue.
+The publisher, the Maven plugin and the CLI moved to docs-publisher; so did their threat model.
+Please report issues in them, including in the old versions published from here, under the
+[docs-publisher security policy](https://github.com/huber-and/docs-publisher/blob/main/SECURITY.md).
 
 ### Out of scope
 

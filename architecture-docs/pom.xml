@@ -11,7 +11,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<artifactId>architecture-docs</artifactId>
 	<packaging>pom</packaging>
-	<description>Architecture documentation of Atlassian Tools, published with its own Maven plugin</description>
+	<description>Architecture documentation of Atlassian Tools, published with docs-maven-plugin</description>
 
 	<properties>
 		<!-- Node 24 is the current Active LTS (Krypton); npm pinned to the
@@ -69,21 +69,22 @@
 				</executions>
 			</plugin>
 			<plugin>
-				<groupId>io.github.huber-and.atlassian</groupId>
-				<artifactId>atlassian-maven-plugin</artifactId>
-				<version>${revision}${changelist}</version>
+				<groupId>io.github.huber-and.docs</groupId>
+				<artifactId>docs-maven-plugin</artifactId>
+				<version>${docs-publisher.version}</version>
 				<configuration>
 					<url>${private.wiki.url}</url>
 					<serverId>${private.wiki.serverId}</serverId>
+					<output>confluence</output>
 					<mappers>
 						<mapper>
-							<spaceKey>AT</spaceKey>
+							<space>AT</space>
 							<root>Architecture</root>
 							<path>${project.basedir}/target/docs/docs/main</path>
 						</mapper>
 <!--
 						<mapper>
-							<spaceKey>arc42sample1</spaceKey>
+							<space>arc42sample1</space>
 							<root>Architecture</root>
 							<path>${project.basedir}/target/docs/docs/main</path>
 						</mapper>

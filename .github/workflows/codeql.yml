@@ -77,7 +77,7 @@ jobs:
       # needed for analysis, only compiling them.
       - name: Build the Java modules, including tests
         run: >
-          ./mvnw -B -pl wiki-client,wiki-publisher,maven-plugin -am test-compile
+          ./mvnw -B -pl wiki-client -am test-compile
           -Dgpg.skip=true
           -Dmaven.javadoc.skip=true
           -Dmaven.source.skip=true

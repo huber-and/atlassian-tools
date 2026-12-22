@@ -30,10 +30,9 @@ the https://huber-and.github.io/docs-publisher[docs-publisher documentation].
 == Deployment of the Artifacts
 
 The artifacts are published to Maven Central under the group `io.github.huber-and.atlassian`.
-Until the relocation release (xref:09_09_migration_to_docs_publisher.adoc[ADR-9]) that still
-includes `wiki-publisher`, `atlassian-maven-plugin` and `atlassian-cli`; their last release here
-consists of relocation POMs pointing to `io.github.huber-and.docs`. After that, `wiki-client` is
-the only published artifact. GitHub Actions workflows drive the deployments:
+`wiki-client` is the only one with code. `wiki-publisher`, `atlassian-maven-plugin` and
+`atlassian-cli` are relocation POMs pointing to `io.github.huber-and.docs`
+(xref:09_09_migration_to_docs_publisher.adoc[ADR-9]); they are released once and then removed. GitHub Actions workflows drive the deployments:
 
 [options="header",cols="1,1,2"]
 |===
@@ -53,8 +52,8 @@ the only published artifact. GitHub Actions workflows drive the deployments:
 | Builds this documentation with Antora and deploys it to GitHub Pages.
 
 | `confluence.yml`
-| Push on `main` touching `architecture-docs/` or any published module
-| Builds all modules and publishes this documentation to the Confluence space.
+| Push on `main` touching `architecture-docs/` or the root `pom.xml`
+| Builds this documentation and publishes it to the Confluence space.
 |===
 
 The version is assembled from `+${revision}${changelist}+` (CI friendly versions). A release build
@@ -90,28 +89,23 @@ the repository is not yet configured.
 
 === To Confluence
 
-The same source, published to the Confluence space `AT`. Until docs-publisher's first release this
-still uses this repository's own `atlassian-maven-plugin`; afterwards the build switches to
-`docs-maven-plugin` (goal `docs:publish`, mapper element `<space>` instead of `<spaceKey>`) and the
-moved modules are removed. The result is public — https://the-hubers.atlassian.net/wiki/spaces/AT/pages/65437698/Architecture[the Architecture space] —
+The same source, published to the Confluence space `AT`. The publisher is
+`docs-maven-plugin` (goal `docs:publish`) from Maven Central, at the version set by
+`docs-publisher.version` in the root POM. The result is public — https://the-hubers.atlassian.net/wiki/spaces/AT/pages/65437698/Architecture[the Architecture space] —
 which makes the Antora site and the Confluence pages directly comparable:
 
 [source,bash]
 ----
-mvn -pl architecture-docs clean compile atlassian:publish
+mvn -pl architecture-docs clean compile docs:publish
 ----
 
-`compile` runs Antora, which writes the site to `target/docs/docs/main`; `atlassian:publish`
+`compile` runs Antora, which writes the site to `target/docs/docs/main`; `docs:publish`
 picks it up and pushes it into the configured space. Both steps live in the same POM, so the
 published state can never be newer or older than the built site.
 
-In CI the same two steps run in `confluence.yml`. The build step installs into the local
-repository rather than merely packaging, because the publish runs as a separate Maven invocation
-and can only resolve the plugin from there. It skips everything that exists only for publishing to
-Maven Central — signing, sources and javadoc. Skipping the signature is not optional: the GPG
-plugin is bound to the `verify` phase of the *default* build, so a plain `install` fails in CI with
-`no default secret key`. The signing key belongs to the artifact release workflows and is
-deliberately absent here.
+In CI the same two steps run in `confluence.yml`, as two Maven invocations without a `clean` in
+between. Only `architecture-docs` is built: the publisher is a released artifact, so nothing else in
+this repository is needed, and neither is the signing key.
 
 The credentials follow one constraint that shapes the whole workflow: `username` and `password`
 have no CLI property, so they cannot be passed as `-D`
@@ -146,15 +140,14 @@ this publisher needs attachment access, content-property access for its content 
 exactly the operation that needs it, not at connect time.
 ====
 
-The workflow also triggers on changes to the code modules, not just on documentation changes: a
-change to `wiki-client` changes the *result* in Confluence even when the source stays the same.
-Because unchanged pages are skipped by their content hash, such a run is cheap — and it doubles as
-a continuous integration test of `wiki-client` against a real Confluence instance.
+The workflow also triggers on changes to the root `pom.xml`, because a new `docs-publisher.version`
+can change the *result* in Confluence even when the source stays the same. Unchanged pages are
+skipped by their content hash, so such a run is cheap.
 
 [source,xml]
 ----
 <mapper>
-    <spaceKey>AT</spaceKey>
+    <space>AT</space>
     <root>Architecture</root>
     <path>${project.basedir}/target/docs/docs/main</path>
 </mapper>

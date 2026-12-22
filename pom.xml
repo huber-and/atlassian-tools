@@ -8,12 +8,11 @@
 	<version>${revision}${changelist}</version>
 	<packaging>pom</packaging>
 	<name>Atlassian Tools</name>
-	<description>A comprehensive suite of Java tools and libraries for
-		integrating with Atlassian Confluence, including a REST API client, HTML
-		publishing utility, and Maven plugin.</description>
+	<description>Java tools for Atlassian products. The core is wiki-client, a
+		typed client for the Confluence Cloud REST API.</description>
 	<url>https://github.com/huber-and/atlassian-tools</url>
 	<properties>
-		<revision>0.3.2</revision>
+		<revision>0.4.0</revision>
 		<changelist>-SNAPSHOT</changelist>
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target>
@@ -23,17 +22,15 @@
 		<flatten.plugin.version>1.8.0</flatten.plugin.version>
 		<gpg.plugin.version>3.2.8</gpg.plugin.version>
 		<javadoc.plugin.version>3.12.0</javadoc.plugin.version>
-		<maven-plugin.version>3.10.0</maven-plugin.version>
 		<source.plugin.version>3.4.0</source.plugin.version>
 		<surefire.plugin.version>3.6.0</surefire.plugin.version>
 		<compiler.plugin.version>3.16.0</compiler.plugin.version>
 		<jacoco.plugin.version>0.8.15</jacoco.plugin.version>
-		<maven-plugin-tools.version>3.16.0</maven-plugin-tools.version>
 		<central-publishing.plugin.version>0.11.0</central-publishing.plugin.version>
 		<openapi-generator.plugin.version>7.25.0</openapi-generator.plugin.version>
 		<frontend.plugin.version>2.0.2</frontend.plugin.version>
-		<shade.plugin.version>3.6.2</shade.plugin.version>
-		<jar.plugin.version>3.5.1</jar.plugin.version>
+		<!-- Publishes architecture-docs to Confluence (huber-and/docs-publisher, Maven Central) -->
+		<docs-publisher.version>0.4.0</docs-publisher.version>
 		<!-- Minimum Maven version: central-publishing-maven-plugin requires >= 3.9.2 -->
 		<minimum.maven.version>3.9.2</minimum.maven.version>
 
@@ -177,8 +174,8 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>${compiler.plugin.version}</version>
 				<configuration>
-					<!-- Verified clean across all three Java modules, including the OpenAPI-generated
-					     client, before enabling: zero warnings under -Xlint:all as of this change. -->
+					<!-- Verified clean before enabling, including the OpenAPI-generated client:
+					     zero warnings under -Xlint:all as of this change. -->
 					<compilerArgs>
 						<arg>-Xlint:all,-options,-processing</arg>
 					</compilerArgs>
@@ -283,26 +280,13 @@
 					<artifactId>maven-surefire-plugin</artifactId>
 					<version>${surefire.plugin.version}</version>
 				</plugin>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-plugin-plugin</artifactId>
-					<version>${maven-plugin-tools.version}</version>
-					<executions>
-						<execution>
-							<id>help-mojo</id>
-							<goals>
-								<!-- good practice is to generate help mojo for
-								plugin -->
-								<goal>helpmojo</goal>
-							</goals>
-						</execution>
-					</executions>
-				</plugin>
 			</plugins>
 		</pluginManagement>
 	</build>
 	<modules>
 		<module>wiki-client</module>
+		<!-- Relocation POMs only: these artifacts moved to huber-and/docs-publisher.
+		     To be removed after they have been released once. -->
 		<module>wiki-publisher</module>
 		<module>maven-plugin</module>
 		<module>cli</module>

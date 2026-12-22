@@ -1,7 +1,7 @@
 # Publishes the architecture documentation to Confluence.
 #
 # Separate from pages.yml on purpose: that one needs only Node and Antora, this one
-# needs a JDK and the freshly built plugin, and it fails for entirely different
+# needs a JDK and docs-maven-plugin, and it fails for entirely different
 # reasons (credentials, permissions, API limits).
 #
 # Required repository secrets:
@@ -31,9 +31,7 @@ on:
     branches: [ "main" ]
     paths:
       - 'architecture-docs/**'
-      - 'wiki-publisher/**'
-      - 'wiki-client/**'
-      - 'maven-plugin/**'
+      - 'pom.xml'
       - '.github/workflows/confluence.yml'
   workflow_dispatch:
 
@@ -63,30 +61,17 @@ jobs:
           server-username: CONFLUENCE_USERNAME
           server-password: CONFLUENCE_API_TOKEN
 
-      # install, not package: the publish step below runs as a separate Maven
-      # invocation and can only resolve the plugin from the local repository.
-      # The same run produces the Antora site in architecture-docs/target/docs.
-      #
-      # Everything that only exists for publishing to Maven Central is skipped —
-      # signing, sources and javadoc. GPG in particular is bound to the verify
-      # phase of the default build, so without gpg.skip this job would fail with
-      # "no default secret key": the signing key is deliberately not available
-      # here, because this workflow publishes documentation, not artifacts.
-      #
-      # Tests do run: publishing with a broken publisher is worse than not
-      # publishing, and they cost a couple of seconds.
-      - name: Build modules and generate the site
-        run: >
-          ./mvnw -B clean install
-          -Dgpg.skip=true
-          -Dmaven.javadoc.skip=true
-          -Dmaven.source.skip=true
+      # Only the documentation module: the publisher comes from Maven Central
+      # (docs-publisher.version in the root POM). The site lands in
+      # architecture-docs/target/docs.
+      - name: Generate the site
+        run: ./mvnw -B -pl architecture-docs clean compile
 
-      # No clean between install and publish — the publish reads the site that the
+      # No clean between compile and publish — the publish reads the site that the
       # previous step generated in target/.
       - name: Publish to Confluence
         run: >
-          ./mvnw -B -pl architecture-docs atlassian:publish
+          ./mvnw -B -pl architecture-docs docs:publish
           -Dprivate.wiki.url="$CONFLUENCE_URL"
           -Dprivate.wiki.serverId=confluence
         env:

@@ -27,7 +27,7 @@ https://huber-and.github.io/docs-publisher[docs-publisher documentation].
 
 [options="header",cols="1,2"]
 |===
-| Moved module (still here until the relocation release) | New artifact in `io.github.huber-and.docs`
+| Moved artifact (relocation POM only) | New artifact in `io.github.huber-and.docs`
 
 | `wiki-publisher`
 | `docs-publisher-core`, `input-antora`, `output-confluence`

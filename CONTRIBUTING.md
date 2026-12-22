@@ -13,34 +13,20 @@ Requirements: **JDK 21** and **Maven 3.9.2** or later (the Maven floor comes fro
 tooling, not from the code). Node and Antora are downloaded into the build by
 `frontend-maven-plugin` where they are needed — no global installation required.
 
-The reactor has five modules, in dependency order:
+The reactor has one module with code:
 
-| Module | What it knows about |
+| Module | What it is |
 | :--- | :--- |
 | `wiki-client` | the Confluence HTTP API, nothing about documentation |
-| `wiki-publisher` | documentation structure and the publishing workflow, nothing about Maven |
-| `atlassian-maven-plugin` | Maven parameters, `settings.xml`, the build lifecycle |
-| `cli` | argv parsing and credential resolution, nothing about Maven or the parser internals |
-| `architecture-docs` | neither — it is the documentation and the end-to-end example |
+| `architecture-docs` | the arc42 documentation of this project |
+| `wiki-publisher`, `maven-plugin`, `cli` | relocation POMs, moved to [docs-publisher](https://github.com/huber-and/docs-publisher) |
 
-Please keep that separation: no Maven type may leak into `wiki-publisher`, because that is what
-keeps the library usable outside a Maven build — the CLI module is the direct proof, depending on
-nothing but `wiki-publisher` itself.
+Changes to the publisher, the Maven plugin or the CLI belong in docs-publisher.
 
 ## Tests
 
-New functionality gets a test in the same pull request — a feature without one is not considered done. `parserClass`, `deleteOrphans` and the link resolver each landed with tests covering the new behaviour; that is the standard to match, not a discussion point.
-
-`./mvnw test` runs the full suite. It needs no network and no Confluence instance.
-
-Tests whose name ends in `TestLocal` are integration tests against a live Confluence instance or a
-locally built Antora site. They are excluded from the repository via `.gitignore` and never run in
-CI. If you write one, expect it to stay on your machine.
-
-There is a known gap: `updatePages` and `syncPageStructure` in `ConfluenceClient` have no covering
-unit test. CI publishes this project's own documentation to a real space on every relevant push,
-which exercises the API interaction — but nothing asserts the result. Tests that close that gap are
-very welcome.
+New hand-written functionality gets a test in the same pull request. The generated client has no
+tests of its own; the Confluence output of docs-publisher exercises it.
 
 ## Code style
 
@@ -64,7 +50,7 @@ from Atlassian, four `likes/count` response schemas need their title changed fro
 build does not compile. The `wiki-client` README documents the exact change.
 
 **The documentation publishes itself.** `architecture-docs` holds this project's arc42
-documentation, which is built with Antora and published by this very plugin. To see it locally:
+documentation, which is built with Antora and published to Confluence with `docs-maven-plugin`. To see it locally:
 
 ```bash
 ./mvnw -pl architecture-docs clean compile

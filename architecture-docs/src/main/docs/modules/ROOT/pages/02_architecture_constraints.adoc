@@ -71,5 +71,5 @@ https://huber-and.github.io/docs-publisher[docs-publisher documentation].
   for detail, `warn` for skipped-but-continued, `error` for a failed unit of work.
 * *Dependencies*: managed centrally in the parent POM via `dependencyManagement`; modules
   declare artifacts without versions.
-* *Documentation*: arc42 in AsciiDoc, published to Confluence with the publisher — this
-  repository's own plugin until the relocation release, `docs-maven-plugin` afterwards.
+* *Documentation*: arc42 in AsciiDoc, published to Confluence with `docs-maven-plugin`
+  from docs-publisher.

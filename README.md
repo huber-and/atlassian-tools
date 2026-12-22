@@ -9,7 +9,7 @@
 > [!IMPORTANT]
 > **The publisher, the Maven plugin and the CLI have moved to
 > [docs-publisher](https://github.com/huber-and/docs-publisher)**, where input and output are
-> pluggable (Antora in; Confluence out today, XWiki planned). The reasons are recorded in
+> pluggable (Antora in; Confluence and XWiki out). The reasons are recorded in
 > [ADR-9](https://huber-and.github.io/atlassian-tools/docs/main/09_09_migration_to_docs_publisher.html).
 >
 > | Old (`io.github.huber-and.atlassian`) | New (`io.github.huber-and.docs`) |
@@ -21,9 +21,8 @@
 > Further changes: the mapper element `<spaceKey>` becomes `<space>` (the old name is still
 > accepted), `atlassian.*` properties become `docs.*`, and the Jira settings are now output options.
 > Existing Confluence pages are not republished — the content-hash keys are unchanged.
-> The modules `wiki-publisher`, `maven-plugin` and `cli` stay in this repository until the
-> relocation release: the last release of these three artifacts here consists of relocation POMs
-> pointing to the new coordinates. After that they are removed.
+> The last release of these three artifacts here, 0.4.0, consists of relocation POMs pointing to the
+> new coordinates. After that they are removed.
 
 Java tools for Atlassian products. The core is `wiki-client`, a typed, generated Java client for
 the Confluence Cloud REST API — the client docs-publisher's Confluence output is built on.
@@ -66,15 +65,13 @@ A strongly-typed, auto-generated Java client for the Confluence Cloud REST API (
 **Architecture Documentation** — 📖 [read the site](https://huber-and.github.io/atlassian-tools) · 🔗 [see it published in Confluence](https://the-hubers.atlassian.net/wiki/spaces/AT/pages/65437698/Architecture)
 The architecture documentation of this project, written in AsciiDoc following the
 [arc42](https://arc42.org/) template, built into an Antora site and published to Confluence.
-Until the relocation release it is published with this repository's own `atlassian-maven-plugin`;
-afterwards with `docs-maven-plugin` (`docs:publish`).
+It is published with `docs-maven-plugin` from docs-publisher.
 - Build the site: `mvn -pl architecture-docs clean compile`
-- Publish to Confluence: `mvn -pl architecture-docs clean compile atlassian:publish`
+- Publish to Confluence: `mvn -pl architecture-docs clean compile docs:publish`
 - Published to GitHub Pages by `.github/workflows/pages.yml` and to Confluence by `.github/workflows/confluence.yml`, both on push
 
 ### Moved: `wiki-publisher`, `maven-plugin`, `cli`
-These modules are still in this repository until the relocation release, but they are no longer
-developed here. Documentation, issues and new releases:
+These modules contain only relocation POMs and will be removed. Documentation, issues and new releases:
 [docs-publisher](https://github.com/huber-and/docs-publisher) ·
 [architecture](https://huber-and.github.io/docs-publisher).
 

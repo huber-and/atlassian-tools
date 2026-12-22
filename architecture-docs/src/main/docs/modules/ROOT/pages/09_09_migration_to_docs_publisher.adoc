@@ -3,7 +3,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[adr-9]]
 = 9.9 ADR-9: Migrate the publisher to docs-publisher
 
-*Status*: accepted (0.3.2)
+*Status*: accepted (0.4.0)
 
 *Context*: Atlassian Tools was planned as a collection of tools for Atlassian products. The
 publisher outgrew that frame: its input is Antora, its output is Confluence today, and
@@ -38,9 +38,11 @@ Two alternatives were rejected:
 * The content-hash keys stay unchanged — page property `page-content-hash` and attachment comment
   prefix `sha256:` (xref:09_03_content_hash.adoc[ADR-3]) — so the first run with docs-publisher
   does not republish the pages of existing Confluence spaces.
-* Order of steps: docs-publisher releases first. Then Atlassian Tools switches its own
-  documentation publishing to `docs-maven-plugin` and removes the three modules. Until then this
-  repository keeps publishing with its own plugin.
+* Order of steps: docs-publisher releases first (0.4.0, done). Then Atlassian Tools switches its own
+  documentation publishing to `docs-maven-plugin` and replaces the three modules with relocation
+  POMs (0.4.0). After that release the three modules are removed.
+* A relocation has exactly one target. `wiki-publisher` therefore points to `output-confluence`,
+  which brings `docs-publisher-core` with it; `input-antora` has to be added by hand.
 * This documentation keeps being published to
   https://huber-and.github.io/atlassian-tools[GitHub Pages] and to the Confluence space `AT`.
   The chapters that described the publisher now point to the
