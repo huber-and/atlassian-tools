@@ -27,19 +27,19 @@
 Java tools for Atlassian products. The core is `wiki-client`, a typed, generated Java client for
 the Confluence Cloud REST API — the client docs-publisher's Confluence output is built on.
 
-## Same source, both targets
+## Same source, every target
 
-This project's own architecture documentation is written once in AsciiDoc and published to two
-places — to Confluence by the publisher, which now lives in
-[docs-publisher](https://github.com/huber-and/docs-publisher). Chapter 5 in both, side by side:
+This project's own architecture documentation is written once in AsciiDoc and published to three
+places — to the two wikis by the publisher, which now lives in
+[docs-publisher](https://github.com/huber-and/docs-publisher). Chapter 5 in all of them, side by side:
 
-| Antora site | Confluence |
-| :---: | :---: |
-| [![Chapter 5 of the architecture documentation on the generated Antora site](.github/images/antora-site.png)](https://huber-and.github.io/atlassian-tools) | [![The same chapter published as a Confluence page, with the page tree in the sidebar](.github/images/confluence-space.png)](https://the-hubers.atlassian.net/wiki/spaces/AT/pages/65437698/Architecture) |
-| **[Open the site →](https://huber-and.github.io/atlassian-tools)** | **[Open it in Confluence →](https://the-hubers.atlassian.net/wiki/spaces/AT/pages/65437698/Architecture)** |
+| Antora site | Confluence | XWiki |
+| :---: | :---: | :---: |
+| [![Chapter 5 of the architecture documentation on the generated Antora site](.github/images/antora-site.png)](https://huber-and.github.io/atlassian-tools) | [![The same chapter published as a Confluence page, with the page tree in the sidebar](.github/images/confluence-space.png)](https://the-hubers.atlassian.net/wiki/spaces/AT/pages/65437698/Architecture) | [![The same chapter published as an XWiki page, with the page tree in the navigation panel](.github/images/xwiki.png)](https://huber-and.cloud.xwiki.com/xwiki/bin/view/atlassian-tools/Architecture/) |
+| **[Open the site →](https://huber-and.github.io/atlassian-tools)** | **[Open it in Confluence →](https://the-hubers.atlassian.net/wiki/spaces/AT/pages/65437698/Architecture)** | **[Open it in XWiki →](https://huber-and.cloud.xwiki.com/xwiki/bin/view/atlassian-tools/Architecture/)** |
 
-Navigation becomes a page tree, the diagram becomes an attachment, internal links keep working —
-and pages whose content has not changed are left untouched, so the page history stays readable.
+In both wikis, navigation becomes a page tree, internal links keep working — and pages whose content
+has not changed are left untouched, so the page history stays readable.
 
 ### Writing the documentation
 
@@ -62,13 +62,13 @@ A strongly-typed, auto-generated Java client for the Confluence Cloud REST API (
   - Powered by **Apache HttpClient 5**.
 
 ### 2. `architecture-docs`
-**Architecture Documentation** — 📖 [read the site](https://huber-and.github.io/atlassian-tools) · 🔗 [see it published in Confluence](https://the-hubers.atlassian.net/wiki/spaces/AT/pages/65437698/Architecture)
+**Architecture Documentation** — 📖 [read the site](https://huber-and.github.io/atlassian-tools) · 🔗 [see it published in Confluence](https://the-hubers.atlassian.net/wiki/spaces/AT/pages/65437698/Architecture) · 🔗 [and in XWiki](https://huber-and.cloud.xwiki.com/xwiki/bin/view/atlassian-tools/Architecture/)
 The architecture documentation of this project, written in AsciiDoc following the
-[arc42](https://arc42.org/) template, built into an Antora site and published to Confluence.
+[arc42](https://arc42.org/) template, built into an Antora site and published to Confluence and XWiki.
 It is published with `docs-maven-plugin` from docs-publisher.
 - Build the site: `mvn -pl architecture-docs clean compile`
 - Publish to Confluence: `mvn -pl architecture-docs clean compile docs:publish`
-- Published to GitHub Pages by `.github/workflows/pages.yml` and to Confluence by `.github/workflows/confluence.yml`, both on push
+- Published on push to GitHub Pages by `.github/workflows/pages.yml`, to Confluence by `.github/workflows/confluence.yml` and to XWiki by `.github/workflows/xwiki.yml`
 
 ### Moved: `wiki-publisher`, `maven-plugin`, `cli`
 These modules are no longer in this repository. Documentation, issues and new releases:
