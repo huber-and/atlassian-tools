@@ -17,7 +17,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 
 | Documentation
 | `architecture-docs`
-| This documentation. Builds an Antora site that is published to GitHub Pages and to Confluence.
+| This documentation. Builds an Antora site that is published to GitHub Pages, Confluence and XWiki.
 |===
 
 The publisher, the Maven plugin and the CLI moved to docs-publisher with
