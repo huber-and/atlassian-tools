@@ -115,6 +115,16 @@ To build a specific module:
 mvn -pl wiki-client clean install
 ```
 
+## Thanks
+
+Many thanks to the companies that provide the wikis this project publishes its documentation to, free
+of charge:
+
+- [Atlassian](https://www.atlassian.com/) for the
+  [Confluence site](https://the-hubers.atlassian.net/wiki/spaces/AT/pages/65437698/Architecture)
+- [XWiki](https://www.xwiki.com/) for the
+  [XWiki instance](https://huber-and.cloud.xwiki.com/xwiki/bin/view/atlassian-tools/Architecture/)
+
 ## License
 
 This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
